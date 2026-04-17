@@ -1,5 +1,10 @@
 # DCGL: Dual-Channel Graph Learning with Large Language Models for Knowledge-Aware Recommendation
 
+This paper has been accepted to SIGIR 2026.
+
+## Model Overview
+![DCGL model overview](assets/model_architecture.png)
+
 ## Environment Configuration
 ```bash
 # Create conda environment
@@ -9,22 +14,32 @@ pip install -r requirements.txt
 ```
 
 ## Dataset Preparation
-We provide processed dataset files with the following structure:
-```
+The processed interaction and knowledge-graph files are already included in this repository. You only need to download the released embedding files from [Google Drive](https://drive.google.com/drive/folders/1ZwTsgnRn53_kSqIYuYcas2JV7e6j5UDx?usp=drive_link) and place them in the corresponding dataset directory:
+
+- `data/<dataset_name>/embeddings_simcse_kg_user.pt`
+- `data/<dataset_name>/embeddings_simcse_kg.pt`
+
+The dataset directory should look like this:
+```text
 ./data/
-├── book-crossing/
-│   ├── train.txt
-│   ├── test.txt
-│   ├── kg_final.txt
-│   ├── item_interaction_counts_sorted.json
-│   └── user_interaction_counts_sorted.json
+  book-crossing/
+    train.txt
+    test.txt
+    kg_final.txt
+    item_interaction_counts_sorted.json
+    user_interaction_counts_sorted.json
+    embeddings_simcse_kg_user.pt
+    embeddings_simcse_kg.pt
 
-├── amazon-book/
-│   ├── [...]
-└── [...]
+  amazon-book/
+    ...
+
+  dbbook2014/
+    ...
+
+  ml1m/
+    ...
 ```
-
-*Note: Entity embeddings (`entity_embeddings.npy`) will be released upon paper acceptance, as they are excluded for blind review purposes due to their large size.*
 
 ## Running DCGL
 Execute with dataset-specific optimal parameters:

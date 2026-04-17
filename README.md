@@ -1,6 +1,6 @@
 # DCGL: Dual-Channel Graph Learning with Large Language Models for Knowledge-Aware Recommendation
 
-We are thrilled to share that this paper has been accepted to SIGIR 2026! 🎉🎉🎉
+🎉🎉🎉We are thrilled to share that this paper has been accepted to SIGIR 2026! 
 
 ## Model Overview
 ![DCGL model overview](assets/model_architecture.png)

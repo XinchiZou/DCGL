@@ -8,6 +8,7 @@ from time import time
 from collections import defaultdict
 import warnings
 import json
+import os
 warnings.filterwarnings('ignore')
 
 n_users = 0
@@ -157,7 +158,33 @@ def load_data(model_args):
         'test_user_set': test_user_set
     }
 
-    llm_emb = np.load(f'{directory}entity_embeddings.npy')
+    npy_path = f'{directory}entity_embeddings.npy'
+    if not os.path.exists(npy_path):
+        pt_candidates = [
+            f'{directory}embeddings_simcse_kg.pt',
+            f'{directory}movie_embeddings_simcse_kg.pt',
+        ]
+        pt_path = next((p for p in pt_candidates if os.path.exists(p)), None)
+        if pt_path is None:
+            raise FileNotFoundError(
+                f"Neither {npy_path} nor embeddings_simcse_kg.pt found in {directory}"
+            )
+        pt_tensor = torch.load(pt_path, map_location='cpu')
+        if hasattr(pt_tensor, 'detach'):
+            pt_tensor = pt_tensor.detach().cpu()
+        mapping_path = f'{directory}item_mapping.json'
+        if os.path.exists(mapping_path):
+            with open(mapping_path, 'r') as f:
+                item_mapping = json.load(f)
+            aligned_tensor = torch.zeros_like(pt_tensor)
+            for old_idx, new_idx in item_mapping.items():
+                old_i, new_i = int(old_idx), int(new_idx)
+                if old_i < pt_tensor.size(0) and new_i < aligned_tensor.size(0):
+                    aligned_tensor[new_i] = pt_tensor[old_i]
+            pt_tensor = aligned_tensor
+        np.save(npy_path, pt_tensor.numpy())
+
+    llm_emb = np.load(npy_path)
 
     with open(f'{directory}item_interaction_counts_sorted.json', 'r') as f:
         item_popularity = json.load(f)
